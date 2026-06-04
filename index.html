@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>えがお様向け LINEモックアップ v1</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            kk: {
+              green: '#C85A00',
+              greenLight: '#FFF3E8',
+              greenMid: '#E67A1E',
+              red: '#C85A00',
+              redLight: '#FFF3E8',
+              gold: '#E67A1E',
+              cream: '#FFF8F0',
+            },
+            line: { bg: '#849BB4', green: '#06C755', darkGreen: '#05A847' }
+          }
+        }
+      }
+    }
+  </script>
+  <script type="importmap">{"imports":{"react":"https://esm.sh/react@18.2.0","react-dom/client":"https://esm.sh/react-dom@18.2.0/client"}}</script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
+    *{box-sizing:border-box;}
+    body{font-family:'Noto Sans JP','Hiragino Kaku Gothic ProN',sans-serif;margin:0;padding:0;background:#E8ECF4;}
+    .scrollbar-hide::-webkit-scrollbar{display:none;}
+    .scrollbar-hide{-ms-overflow-style:none;scrollbar-width:none;}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes slideUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+    @keyframes bounceIn{0%{transform:scale(0.8);opacity:0;}70%{transform:scale(1.05);}100%{transform:scale(1);opacity:1;}}
+    @keyframes pulseRing{0%,100%{box-shadow:0 0 0 0 rgba(6,199,85,0.5);}50%{box-shadow:0 0 0 10px rgba(6,199,85,0);}}
+    @keyframes shimmer{0%{background-position:-200% 0;}100%{background-position:200% 0;}}
+    .anim-fade{animation:fadeIn 0.4s ease-out forwards;}
+    .anim-slide{animation:slideUp 0.5s ease-out forwards;}
+    .anim-bounce{animation:bounceIn 0.4s cubic-bezier(.175,.885,.32,1.275) forwards;}
+    .anim-pulse{animation:pulseRing 2s infinite;}
+    .d1{animation-delay:.1s;opacity:0;}.d2{animation-delay:.25s;opacity:0;}.d3{animation-delay:.4s;opacity:0;}.d4{animation-delay:.55s;opacity:0;}.d5{animation-delay:.7s;opacity:0;}
+    .coupon-shine{background:linear-gradient(90deg,transparent,rgba(255,255,255,0.5),transparent);background-size:200% 100%;animation:shimmer 3s infinite;}
+  </style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-type="module">
+import React,{useState,useEffect} from 'react';
+import{createRoot}from 'react-dom/client';
+
+const TEL = '0120-241-241';
+
+// ===== ブランドロゴ =====
+function KKLogo({size='sm'}){
+  const s = size==='lg' ? 'text-base' : 'text-[10px]';
+  return(
+    <div className="flex flex-col items-center">
+      <div className={`font-black ${size==='lg'?'text-2xl':'text-sm'} text-kk-green leading-tight`}>えがお</div>
+      <div className={`${s} text-kk-gold font-bold tracking-wider`}>健康と笑顔のために</div>
+    </div>
+  );
+}
+
+// ===== アバター =====
+function KKAvatar({size=36}){
+  return(
+    <div style={{width:size,height:size,minWidth:size}} className="rounded-full bg-gradient-to-br from-kk-green to-kk-greenMid flex items-center justify-center shadow-sm flex-shrink-0">
+      <span className="text-white font-black" style={{fontSize:size*0.38}}>え</span>
+    </div>
+  );
+}
+
+// ===== 電話ボタン（全画面共通） =====
+function TelButton({label='お電話で注文する', className=''}){
+  return(
+    <a href={`tel:${TEL}`}
+      className={`flex items-center justify-center gap-2 bg-kk-red text-white font-bold py-3 rounded-xl shadow-md active:opacity-80 transition-opacity ${className}`}>
+      <svg width="18" height="18" fill="none" stroke="white" strokeWidth="2.5" viewBox="0 0 24 24">
+        <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 9.8 19.79 19.79 0 01.22 1.18 2 2 0 012.2 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91a16 16 0 006.72 6.72l1.28-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/>
+      </svg>
+      <span className="text-sm">{label}<br/><span className="text-[10px] font-normal opacity-90">{TEL}　タップで直接お電話</span></span>
+    </a>
+  );
+}
+
+// ===== LINEヘッダー =====
+function LineHeader({title,subtitle}){
+  return(
+    <header className="bg-white px-4 pt-12 pb-3 flex items-center justify-between shadow-sm sticky top-0 z-20">
+      <div className="flex items-center gap-2">
+        <svg width="22" height="22" fill="none" stroke="#666" strokeWidth="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <div>
+          <div className="font-bold text-[16px] text-gray-800">{title}</div>
+          {subtitle&&<div className="text-[11px] text-gray-500">{subtitle}</div>}
+        </div>
+      </div>
+      <div className="flex items-center gap-3 text-gray-500">
+        <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </div>
+    </header>
+  );
+}
+
+// ===== リッチメニュー =====
+function RichMenu({items,label,labelColor='text-kk-green',labelBg='bg-kk-greenLight'}){
+  return(
+    <div className="bg-gray-100 p-2">
+      {label&&<div className={`${labelBg} rounded-lg px-3 py-1.5 text-center mb-1.5`}><span className={`text-xs font-bold ${labelColor}`}>{label}</span></div>}
+      <div className="grid grid-cols-3 gap-1.5">
+        {items.map((item,i)=>(
+          <button key={i} onClick={item.onClick||(() => {})}
+            className={`bg-white rounded-xl p-2 flex flex-col items-center gap-1 shadow-sm active:bg-gray-50 transition-colors ${item.highlight?'ring-2 ring-kk-red':''}`}>
+            <span className="text-2xl">{item.icon}</span>
+            <span className="text-[10px] font-bold text-gray-700 text-center leading-tight whitespace-pre-line">{item.label}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ===== メッセージ左吹き出し =====
+function MsgLeft({delay,children}){
+  return(
+    <div className={`flex items-start gap-2 mb-3 ${delay||''} ${delay?'anim-fade':''}`}>
+      <KKAvatar size={36}/>
+      <div className="bg-white rounded-2xl rounded-tl-none p-3 shadow-sm max-w-[260px]">{children}</div>
+      <div className="text-[10px] text-white/70 self-end flex-shrink-0">14:30</div>
+    </div>
+  );
+}
+
+// ===== 日付ラベル =====
+function DateLabel({label}){
+  return(
+    <div className="flex justify-center my-3">
+      <span className="bg-black/20 text-white text-xs px-3 py-1 rounded-full">{label}</span>
+    </div>
+  );
+}
+
+let _go = null;
+function globalGo(s){ if(_go) _go(s); }
+
+// ===== メインApp =====
+function App(){
+  const[screen,setScreen]=useState('notif');
+  const[linked,setLinked]=useState(false);
+  const go=s=>setScreen(s);
+  _go = go;
+  const goLinked=()=>{setLinked(true);go('talk_linked');};
+
+  const navSections=[
+    {section:'① 友だち獲得フロー',items:[
+      {label:'1. 通知メッセージ',key:'notif'},
+      {label:'2. 友だち追加',key:'add_friend'},
+      {label:'3. トーク画面（未連携）',key:'talk_new'},
+    ]},
+    {section:'② Profile+会員連携フロー',items:[
+      {label:'4. Profile+権限許可',key:'line_login'},
+      {label:'5. 会員連携フォーム',key:'reg_form'},
+      {label:'6. 連携完了・クーポン着信',key:'talk_linked'},
+    ]},
+    {section:'③ 連携後の活用フロー',items:[
+      {label:'7. トーク画面（連携後）',key:'talk_member'},
+      {label:'8. シナリオ配信メッセージ',key:'scenario'},
+      {label:'9. お悩み別商品カード',key:'cards'},
+      {label:'10. 健康アンケート',key:'survey'},
+      {label:'11. 誕生日配信',key:'birthday'},
+    ]},
+    {section:'④ マイページ（強化版）',items:[
+      {label:'12. マイページTOP',key:'mypage'},
+      {label:'13. おすすめ商品一覧',key:'recommend'},
+      {label:'14. 商品詳細',key:'product_detail'},
+      {label:'15. 定期転換訴求',key:'teiki_upsell'},
+      {label:'16. カート・注文確認',key:'cart'},
+      {label:'17. 注文完了',key:'order_done'},
+      {label:'18. お届け日変更',key:'change_date'},
+      {label:'19. 購入履歴',key:'history'},
+      {label:'20. アンケート（レコメンド更新）',key:'survey_recommend'},
+    ]},
+    {section:'⑤ SMBC決済DXフロー',items:[
+      {label:'21. WEB口振 申込案内',key:'bank_msg'},
+      {label:'22. WEB口振 銀行選択',key:'bank_select'},
+      {label:'23. WEB口振 完了',key:'bank_done'},
+      {label:'24. お支払い通知（Paysle）',key:'payment_notice'},
+      {label:'25. コード入力画面',key:'payment_auth'},
+      {label:'26. コンビニ決済バーコード',key:'payment_barcode'},
+    ]},
+  ];
+
+  const hintMap={
+    notif:'【通知メッセージ】電話番号リストに直接LINEで通知を送信。「トークルームを開いてご確認ください」のみ表示。クーポン等の記載はできません。友だち追加率25%以上の実績。（竹プラン〜）',
+    add_friend:'【友だち追加】えがおの専用LINEアカウント（電話・ハガキ注文専用）の友だち追加画面です。',
+    talk_new:'【トーク画面（未連携）】友だち追加後の最初の画面。会員連携特典（500円OFFクーポン）を訴求します。',
+    line_login:'【Profile+権限許可】「許可する」を押すだけで名前・電話番号が自動取得されます。シニアでも迷わない1タップ設計。',
+    reg_form:'【会員連携フォーム】名前・電話番号がLINEから自動入力済み。「この内容で連携する」1タップで完了。CareLoop実績：75歳以下の70%が3ヶ月で達成。',
+    talk_linked:'【連携完了】500円OFFクーポン着信。リッチメニューが会員向けに自動切替。',
+    talk_member:'【トーク画面（連携後）】「📞お電話で注文する」を最優先に配置。シニアが迷わない設計。',
+    scenario:'【シナリオ配信】購入日起点の自動配信。全メッセージに📞電話ボタンを設置。（梅プラン〜・標準機能）',
+    cards:'【お悩み別商品カード】横スワイプでえがおの商品を探せる。各カードに📞電話ボタン設置。',
+    survey:'【健康アンケート】回答後にサンプル商品プレゼント（次回注文時に同梱）。+DIRECTでセグメント情報を収集。',
+    birthday:'【誕生日配信】誕生日当日にお祝いクーポンを自動配信。（梅プラン〜・標準機能）',
+    mypage:'【マイページTOP（強化版）】購買データ＋アンケートの2軸レコメンドを表示。アンケートボタンで随時更新可能。',
+    recommend:'【おすすめ商品一覧】購買データ起点（よく一緒に購入される商品）とアンケート起点の2軸でレコメンド。電話注文・ミニアプリ注文の両導線を設置。',
+    product_detail:'【商品詳細】通常購入と定期コースの価格比較を表示。定期転換訴求ボタンを設置。',
+    teiki_upsell:'【定期転換訴求】通常価格 vs 定期価格の比較で年間節約額を明示。定期コースへの転換を促進。',
+    cart:'【カート・注文確認】LINE内で注文確認まで完結。お届け先・支払い方法はLINE連携情報から自動入力。',
+    order_done:'【注文完了】注文完了後もお届け予定日・変更はお電話でという導線を維持。',
+    change_date:'【お届け日変更】カレンダーUIで次回のお届け日を変更。',
+    history:'【購入履歴】過去の注文一覧。「同じ商品を電話で注文」ボタン付き。',
+    survey_recommend:'【アンケート（レコメンド更新）】マイページから呼び出せるアンケート。回答するたびにおすすめ商品が更新される。',
+    bank_msg:'【WEB口振 申込案内】LINEメッセージからワンタップで口座振替の申込へ。（梅プラン〜・SMBC連携）',
+    bank_select:'【WEB口振 銀行選択】ご利用の金融機関を選択して口座振替を完了。',
+    bank_done:'【WEB口振 完了】口座振替登録完了後、LINEに確認メッセージが自動で届く。',
+    payment_notice:'【お支払い通知】未収発生時にLINEで自動通知。メッセージ内の入力コードを使って次の画面へ進む。',
+    payment_auth:'【コード入力画面】LINEメッセージに記載の8桁コードを入力してお支払い画面へ進む。Paysle連携。',
+    payment_barcode:'【コンビニ決済バーコード】Paysle連携によるコンビニ払いバーコード表示。全国のコンビニで支払い可能。',
+  };
+
+  let currentSection='';
+  return(
+    <div className="flex min-h-screen">
+      {/* サイドパネル */}
+      <div className="hidden md:flex flex-col w-[260px] bg-white border-r border-gray-200 p-4 overflow-y-auto scrollbar-hide sticky top-0 h-screen flex-shrink-0">
+        <div className="mb-4 pb-3 border-b border-gray-100">
+          <div className="text-[10px] font-bold text-kk-green tracking-widest mb-1">株式会社クラブネッツ × SMBC</div>
+          <KKLogo size="sm"/>
+          <div className="text-[11px] text-gray-500 mt-1">LINEモックアップ v1</div>
+        </div>
+        {navSections.map(sec=>(
+          <div key={sec.section} className="mb-4">
+            <div className="text-[10px] font-bold text-gray-400 tracking-wider mb-1 px-1">{sec.section}</div>
+            {sec.items.map(item=>(
+              <button key={item.key} onClick={()=>go(item.key)}
+                className={`w-full text-left px-3 py-2 rounded-lg text-[12px] font-medium mb-0.5 transition-all ${screen===item.key?'bg-gradient-to-r from-kk-green to-kk-greenMid text-white font-bold':'text-gray-600 hover:bg-kk-greenLight hover:text-kk-green'}`}>
+                {item.label}
+              </button>
+            ))}
+          </div>
+        ))}
+        <div className="mt-2 p-3 bg-kk-greenLight rounded-xl border border-kk-greenLight">
+          <div className="text-[10px] font-bold text-kk-green mb-1">💡 画面説明</div>
+          <div className="text-[11px] text-gray-600 leading-relaxed">{hintMap[screen]||''}</div>
+        </div>
+      </div>
+
+      {/* スマホエリア */}
+      <div className="flex-1 flex flex-col items-center justify-start md:justify-center p-0 md:p-6 bg-gradient-to-br from-green-50 via-kk-cream to-green-50 min-h-screen md:min-h-0">
+        {/* モバイル用ナビ */}
+        <div className="md:hidden w-full bg-white border-b border-gray-200 px-2 py-2 flex gap-1 overflow-x-auto scrollbar-hide sticky top-0 z-50 shadow-sm">
+          {[
+            {label:'トーク',key:'talk_member',icon:'💬'},
+            {label:'商品',key:'cards',icon:'💊'},
+            {label:'マイページ',key:'mypage',icon:'📦'},
+            {label:'おすすめ',key:'recommend',icon:'✨'},
+            {label:'定期転換',key:'teiki_upsell',icon:'🔄'},
+            {label:'アンケート',key:'survey',icon:'📋'},
+            {label:'誕生日',key:'birthday',icon:'🎂'},
+            {label:'口振',key:'bank_msg',icon:'🏦'},
+            {label:'Paysle',key:'payment_notice',icon:'💳'},
+          ].map(item=>(
+            <button key={item.key} onClick={()=>go(item.key)}
+              className={`flex-shrink-0 flex flex-col items-center px-3 py-1.5 rounded-xl text-[10px] font-bold transition-all
+                ${screen===item.key?'bg-kk-green text-white':'bg-gray-100 text-gray-600'}`}>
+              <span className="text-base leading-tight">{item.icon}</span>
+              <span className="leading-tight">{item.label}</span>
+            </button>
+          ))}
+        </div>
+        <div className="relative w-full md:w-[390px] h-screen md:h-[844px] bg-white md:rounded-[44px] shadow-2xl overflow-hidden md:border-[10px] border-gray-900 flex flex-col flex-shrink-0">
+          <div className="w-full h-full overflow-y-auto scrollbar-hide">
+            {screen==='notif'&&<ScreenNotif onNext={()=>go('add_friend')}/>}
+            {screen==='add_friend'&&<ScreenAddFriend onNext={()=>go('talk_new')}/>}
+            {screen==='talk_new'&&<ScreenTalkNew onRegClick={()=>go('line_login')} onCardClick={()=>go('cards')}/>}
+            {screen==='line_login'&&<ScreenLineLogin onNext={()=>go('reg_form')} onCancel={()=>go('talk_new')}/>}
+            {screen==='reg_form'&&<ScreenRegForm onNext={goLinked}/>}
+            {screen==='talk_linked'&&<ScreenTalkLinked onCardClick={()=>go('cards')} onSurveyClick={()=>go('survey')} onBankClick={()=>go('bank_msg')}/>}
+            {screen==='talk_member'&&<ScreenTalkMember onCardClick={()=>go('cards')} onSurveyClick={()=>go('survey')} onMypageClick={()=>go('mypage')}/>}
+            {screen==='scenario'&&<ScreenScenario onBankClick={()=>go('bank_msg')}/>}
+            {screen==='cards'&&<ScreenCards onBack={()=>go('talk_member')}/>}
+            {screen==='survey'&&<ScreenSurvey onDone={()=>go('talk_member')}/>}
+            {screen==='birthday'&&<ScreenBirthday/>}
+            {screen==='mypage'&&<ScreenMypage onChangeDateClick={()=>go('change_date')} onHistoryClick={()=>go('history')} onRecommendClick={()=>go('recommend')} onSurveyClick={()=>go('survey_recommend')}/>}
+            {screen==='recommend'&&<ScreenRecommend onBack={()=>go('mypage')} onProductClick={()=>go('product_detail')}/>}
+            {screen==='product_detail'&&<ScreenProductDetail onBack={()=>go('recommend')} onTeikiClick={()=>go('teiki_upsell')} onCartClick={()=>go('cart')}/>}
+            {screen==='teiki_upsell'&&<ScreenTeikiUpsell onBack={()=>go('product_detail')} onCartClick={()=>go('cart')}/>}
+            {screen==='cart'&&<ScreenCart onBack={()=>go('product_detail')} onOrderClick={()=>go('order_done')}/>}
+            {screen==='order_done'&&<ScreenOrderDone onMypageClick={()=>go('mypage')}/>}
+            {screen==='change_date'&&<ScreenChangeDate onBack={()=>go('mypage')}/>}
+            {screen==='history'&&<ScreenHistory onBack={()=>go('mypage')}/>}
+            {screen==='survey_recommend'&&<ScreenSurveyRecommend onDone={()=>go('recommend')}/>}
+            {screen==='bank_msg'&&<ScreenBankMsg onNext={()=>go('bank_select')}/>}
+            {screen==='bank_select'&&<ScreenBankSelect onNext={()=>go('bank_done')} onCancel={()=>go('bank_msg')}/>}
+            {screen==='bank_done'&&<ScreenBankDone/>}
+            {screen==='payment_notice'&&<ScreenPaymentNotice onNext={()=>go('payment_auth')}/>}
+            {screen==='payment_auth'&&<ScreenPaymentAuth onNext={()=>go('payment_barcode')}/>}
+            {screen==='payment_barcode'&&<ScreenPaymentBarcode/>}
+          </div>
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 w-28 h-1 bg-gray-300 rounded-full pointer-events-none z-50"/>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== 1. 通知メッセージ =====
+function ScreenNotif({onNext}){
+  return(
+    <div className="flex flex-col h-full bg-line-bg">
+      <LineHeader title="LINE"/>
+      <div className="flex-1 p-4 overflow-y-auto scrollbar-hide">
+        <DateLabel label="今日"/>
+        <div className="flex items-start gap-2 anim-slide">
+          <div className="w-10 h-10 rounded-full bg-line-green flex items-center justify-center flex-shrink-0">
+            <svg width="22" height="22" fill="white" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <div className="flex-col gap-1 max-w-[260px]">
+            <span className="text-xs text-white/90 ml-1 block mb-1">LINE</span>
+            <div className="bg-white rounded-2xl rounded-tl-none p-4 shadow-sm">
+              <h2 className="text-kk-green font-bold text-base mb-2">LINE通知メッセージが届きました</h2>
+              <p className="text-gray-700 text-sm leading-relaxed mb-3">
+                ご登録の電話番号宛に公式アカウントからメッセージが届きました。トークルームを開いてメッセージをご確認ください。
+              </p>
+              <div className="text-center mb-3">
+                <span className="text-blue-500 text-xs underline">LINE通知メッセージについて</span>
+              </div>
+              <button onClick={onNext} className="w-full border-t pt-3 flex items-center justify-between active:bg-gray-50">
+                <div className="flex items-center gap-3">
+                  <KKAvatar size={40}/>
+                  <div>
+                    <div className="font-bold text-gray-800 text-sm">えがお（電話・ハガキ専用）</div>
+                    <div className="text-[10px] text-kk-gold"></div>
+                  </div>
+                </div>
+                <svg width="18" height="18" fill="none" stroke="#999" strokeWidth="2" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div className="text-[11px] text-white/70 self-end">14:30</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== 2. 友だち追加 =====
+function ScreenAddFriend({onNext}){
+  return(
+    <div className="flex flex-col h-full bg-white">
+      <header className="px-4 pt-12 pb-3 flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <svg width="22" height="22" fill="none" stroke="#666" strokeWidth="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          <span className="font-bold text-gray-800 text-base">えがお（電話・ハガキ専用）</span>
+        </div>
+        <div className="flex items-center gap-3 text-gray-500">
+          <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <svg width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </div>
+      </header>
+      <div className="flex-1 flex flex-col items-center pt-6 px-6 anim-fade">
+        <div className="w-24 h-24 bg-gradient-to-br from-kk-green to-kk-greenMid rounded-full flex items-center justify-center shadow-lg mb-4">
+          <span className="text-white font-black text-3xl">え</span>
+        </div>
+        <div className="flex items-center gap-2 mb-1">
+          <svg width="18" height="18" fill="#3B82F6" viewBox="0 0 24 24"><path d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg>
+          <h2 className="text-xl font-bold text-gray-800">えがお</h2>
+        </div>
+        <div className="text-[10px] text-kk-gold font-bold mb-1"></div>
+        <p className="text-sm text-gray-400 mb-2">電話・ハガキでご注文のお客様専用</p>
+        <p className="text-xs text-gray-400 mb-8">健康食品・サプリメントの通信販売</p>
+        <div className="w-full max-w-[200px] mb-8">
+          <button onClick={onNext} className="w-full bg-line-green text-white font-bold text-lg py-4 rounded-2xl shadow-lg flex flex-col items-center gap-1 anim-pulse active:scale-95 transition-transform">
+            <svg width="28" height="28" fill="none" stroke="white" strokeWidth="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+            <span>追加する</span>
+          </button>
+        </div>
+        <div className="w-full bg-kk-greenLight rounded-xl p-3 text-center">
+          <div className="text-xs font-bold text-kk-green mb-1">🎁 友だち追加特典</div>
+          <div className="text-xs text-gray-600">会員連携完了で <span className="font-bold text-kk-red">500円OFFクーポン</span> プレゼント</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== 3. トーク画面（未連携） =====
+function ScreenTalkNew({onRegClick,onCardClick}){
+  return(
+    <div className="flex flex-col h-full bg-line-bg">
+      <LineHeader title="えがお（電話・ハガキ専用）" subtitle="自動で返信しています"/>
+      <div className="flex-1 overflow-y-auto p-4 pb-2 scrollbar-hide">
+        <DateLabel label="今日"/>
+        <MsgLeft delay="d1">
+          <p className="text-sm leading-relaxed">
+            <span className="font-bold">えがおの電話・ハガキ専用LINEへようこそ！🌿</span><br/><br/>
+            このアカウントは、電話やハガキでご注文いただいているお客様のためにご用意しました。<br/><br/>
+            <span className="font-bold text-kk-red">会員連携</span>をしていただくと、お得なクーポンが届きます。
+          </p>
+        </MsgLeft>
+        <MsgLeft delay="d2">
+          <div className="text-sm">
+            <p className="font-bold text-gray-800 mb-2">🎁 会員連携の特典</p>
+            <div className="space-y-2 mb-3">
+              <div className="flex items-center gap-2 bg-kk-redLight rounded-lg p-2">
+                <span className="text-base">🎫</span>
+                <span className="text-xs font-bold text-kk-red">500円OFFクーポンプレゼント</span>
+              </div>
+              <div className="flex items-center gap-2 bg-kk-greenLight rounded-lg p-2">
+                <span className="text-base">📞</span>
+                <span className="text-xs font-bold text-kk-green">電話注文がもっと便利に</span>
+              </div>
+              <div className="flex items-center gap-2 bg-amber-50 rounded-lg p-2">
+                <span className="text-base">📦</span>
+                <span className="text-xs font-bold text-amber-700">次回お届け日をLINEで確認</span>
+              </div>
+            </div>
+            <p className="text-xs text-gray-500 mb-3">※登録はお名前と電話番号の確認のみ。約30秒で完了します。</p>
+            <button onClick={onRegClick}
+              className="w-full bg-gradient-to-r from-kk-green to-kk-greenMid text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition-transform">
+              🎁 会員連携して特典を受け取る
+            </button>
+          </div>
+        </MsgLeft>
+      </div>
+      <RichMenu label="はじめての方向けメニュー" labelColor="text-kk-green" labelBg="bg-kk-greenLight" items={[
+        {icon:'📞',label:'電話で\n注文する',highlight:true,onClick:()=>{}},
+        {icon:'🎁',label:'会員連携\n特典を受取る',onClick:onRegClick},
+        {icon:'💊',label:'お悩みから\n商品を探す',onClick:onCardClick},
+        {icon:'🎫',label:'お試し商品\nを見る',onClick:()=>{}},
+        {icon:'📦',label:'定期便\nについて',onClick:()=>{}},
+        {icon:'❓',label:'よくある\n質問',onClick:()=>{}},
+      ]}/>
+    </div>
+  );
+}
+
+// ===== 4. LINEログイン（権限許可） =====
+function ScreenLineLogin({onNext,onCancel}){
+  return(
+    <div className="flex flex-col h-full bg-white">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 mt-10">
+        <button onClick={onCancel} className="text-gray-500 text-sm font-medium">キャンセル</button>
+        <span className="font-bold text-gray-800">認証</span>
+        <div className="w-16"/>
+      </div>
+      <div className="flex-1 px-6 py-6 flex flex-col anim-fade">
+        <div className="flex justify-center mb-6">
+          <div className="bg-line-green px-6 py-2 rounded-xl">
+            <span className="text-white font-black text-2xl tracking-wider">LINE</span>
+          </div>
+        </div>
+        <h2 className="text-xl font-bold text-center text-gray-800 mb-6">権限を許可</h2>
+        <div className="flex flex-col items-center mb-4">
+          <div className="w-20 h-20 bg-gradient-to-br from-kk-green to-kk-greenMid rounded-2xl flex items-center justify-center shadow-md mb-2">
+            <span className="text-white font-black text-3xl">え</span>
+          </div>
+          <div className="font-bold text-gray-700 text-sm">えがお</div>
+          <div className="text-[10px] text-kk-gold mt-0.5"></div>
+          <div className="text-xs text-gray-400 mt-1">電話・ハガキ注文のお客様専用アカウント</div>
+        </div>
+        <p className="text-xs text-gray-500 text-center mb-5">次の権限への許可を求めています。</p>
+        <div className="border border-gray-200 rounded-xl overflow-hidden mb-4">
+          <div className="bg-gray-50 px-4 py-2 border-b border-gray-100">
+            <p className="text-xs font-bold text-gray-600">取得に許可が必要</p>
+          </div>
+          {[
+            {label:'プロフィール情報　必須',desc:'名前・プロフィール画像'},
+            {label:'ユーザー識別子　必須',desc:'LINEが一意に割り当てる内部識別子'},
+            {label:'電話番号',badge:'許可'},
+          ].map((item,i)=>(
+            <div key={i} className="flex items-center justify-between px-4 py-3 border-b border-gray-50 last:border-0">
+              <div>
+                <div className="text-sm font-medium text-gray-800">{item.label}</div>
+                {item.desc&&<div className="text-xs text-gray-400 mt-0.5">{item.desc}</div>}
+              </div>
+              {item.badge&&<span className="bg-line-green text-white text-xs px-3 py-1 rounded-full font-bold">{item.badge}</span>}
+            </div>
+          ))}
+        </div>
+        <div className="bg-kk-greenLight border border-kk-greenLight rounded-xl p-3 mb-4">
+          <p className="text-xs text-kk-green font-bold">✅ CareLoop実績</p>
+          <p className="text-[11px] text-gray-600 mt-1">75歳以下の70%が3ヶ月以内に連携達成。シニアにやさしい設計です。</p>
+        </div>
+        <div className="mt-auto flex gap-3">
+          <button onClick={onCancel} className="flex-1 py-3 border-2 border-gray-300 rounded-xl text-gray-600 font-bold text-sm">キャンセル</button>
+          <button onClick={onNext} className="flex-2 w-full py-3 bg-line-green text-white font-bold rounded-xl text-sm shadow-md active:scale-95 transition-transform" style={{flex:2}}>許可する</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== 5. 会員連携フォーム =====
+function ScreenRegForm({onNext}){
+  const[name,setName]=useState('山田 花子');
+  const[phone,setPhone]=useState('090-1234-5678');
+  const[toast,setToast]=useState(false);
+  useEffect(()=>{const t=setTimeout(()=>setToast(true),500);return()=>clearTimeout(t);},[]);
+  const valid=name.trim()!==''&&phone.trim()!=='';
+  return(
+    <div className="flex flex-col h-full bg-gray-100 relative">
+      {toast&&(
+        <div className="absolute top-24 left-4 right-4 z-50 anim-bounce">
+          <div className="bg-line-green text-white px-4 py-3 rounded-xl shadow-xl flex items-start gap-3">
+            <div className="bg-white rounded-full p-1 flex-shrink-0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#06C755" strokeWidth="3"><polyline points="20 6 9 17 4 12"/></svg></div>
+            <div>
+              <p className="font-bold text-sm">入力は不要です</p>
+              <p className="text-xs opacity-90 mt-1">LINEから「お名前」「電話番号」を自動取得しました。</p>
+            </div>
+          </div>
+        </div>
+      )}
+      <header className="bg-white pt-14 pb-4 shadow-sm border-b border-gray-200">
+        <h2 className="text-center font-bold text-xl text-gray-800">お客様情報の確認</h2>
+        <p className="text-center text-xs text-gray-500 mt-1">内容をご確認の上、連携ボタンを押してください</p>
+      </header>
+      <div className="flex-1 overflow-y-auto p-4 pb-28 scrollbar-hide">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-4">
+          <div className="p-4 border-b border-gray-100">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="bg-kk-red text-white text-xs px-2 py-0.5 rounded font-bold">必須</span>
+              <label className="text-sm font-bold text-gray-700">お名前</label>
+            </div>
+            <input type="text" value={name} onChange={e=>setName(e.target.value)}
+              className="w-full bg-kk-greenLight border-2 border-kk-green text-gray-800 text-base font-bold p-3 rounded-lg outline-none focus:border-kk-greenMid"/>
+          </div>
+          <div className="p-4">
+            <div className="flex items-center gap-2 mb-2">
+              <span className="bg-kk-red text-white text-xs px-2 py-0.5 rounded font-bold">必須</span>
+              <label className="text-sm font-bold text-gray-700">電話番号</label>
+            </div>
+            <input type="tel" value={phone} onChange={e=>setPhone(e.target.value)}
+              className="w-full bg-kk-greenLight border-2 border-kk-green text-gray-800 text-base font-bold p-3 rounded-lg outline-none focus:border-kk-greenMid"/>
+          </div>
+        </div>
+        <p className="text-xs text-gray-500 text-center px-2 leading-relaxed">
+          ご入力いただいた情報は会員情報の照合にのみ使用します。
+        </p>
+      </div>
+      <div className="absolute bottom-0 left-0 w-full p-4 bg-white border-t border-gray-200 shadow-md">
+        <button onClick={onNext} disabled={!valid}
+          className={`w-full py-4 rounded-xl text-lg font-bold flex justify-center items-center gap-2 transition-transform active:scale-95
+            ${valid?'bg-gradient-to-r from-kk-green to-kk-greenMid text-white shadow-md':'bg-gray-200 text-gray-400'}`}>
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          この内容で会員連携する
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ===== 6. 連携完了・クーポン着信 =====
+function ScreenTalkLinked({onCardClick,onSurveyClick,onBankClick}){
+  return(
+    <div className="flex flex-col h-full bg-line-bg">
+      <LineHeader title="えがお（電話・ハガキ専用）" subtitle="自動で返信しています"/>
+      <div className="flex-1 overflow-y-auto p-4 pb-2 scrollbar-hide">
+        <DateLabel label="今日"/>
+        <MsgLeft delay="d1">
+          <p className="text-sm leading-relaxed">
+            会員連携が完了しました！🎉<br/>ありがとうございます。<br/><br/>
+            <span className="font-bold text-kk-red">500円OFFクーポン</span>をお送りします。<br/>
+            次回のご注文でお使いください。
+          </p>
+        </MsgLeft>
+        <MsgLeft delay="d2">
+          <div className="border-2 border-dashed border-kk-red rounded-xl overflow-hidden relative">
+            <div className="absolute inset-0 coupon-shine pointer-events-none"/>
+            <div className="bg-kk-redLight px-3 py-1.5 flex items-center gap-2 border-b border-red-200">
+              <span className="text-xs font-black text-kk-red">🎫 ご登録記念クーポン</span>
+            </div>
+            <div className="p-3">
+              <div className="text-2xl font-black text-kk-red mb-1">500円OFF</div>
+              <div className="text-xs text-gray-500 mb-2">次回のご注文時にご利用ください</div>
+              <div className="bg-white border border-red-200 rounded-lg p-2">
+                <div className="text-xs text-gray-400 mb-0.5">クーポンコード</div>
+                <div className="text-base font-black text-kk-red tracking-widest">KK-500</div>
+                <div className="text-[10px] text-gray-400 mt-1">📞 電話注文時にコードをお伝えください</div>
+              </div>
+            </div>
+          </div>
+        </MsgLeft>
+        <MsgLeft delay="d3">
+          <div className="text-sm">
+            <p className="font-bold text-gray-800 mb-2">口座振替のご登録もお忘れなく</p>
+            <p className="text-xs text-gray-500 mb-2">LINEからかんたんに申込めます。</p>
+            <button onClick={onBankClick}
+              className="w-full bg-kk-green text-white font-bold text-xs py-2.5 rounded-lg active:opacity-80 flex items-center justify-center gap-1">
+              口座振替を登録する
+              <svg width="14" height="14" fill="none" stroke="white" strokeWidth="2.5" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </MsgLeft>
+      </div>
+      <RichMenu label="✅ 会員連携済みメニュー" labelColor="text-kk-green" labelBg="bg-kk-greenLight" items={[
+        {icon:'📞',label:'電話で\n注文する',highlight:true,onClick:()=>window.open('tel:0120241241')},
+        {icon:'🎁',label:'今月の\nおすすめ',onClick:()=>globalGo('recommend')},
+        {icon:'💊',label:'お悩みから\n商品を探す',onClick:onCardClick},
+        {icon:'🎫',label:'クーポンを\n受け取る'},
+        {icon:'📦',label:'マイページ',onClick:()=>globalGo('mypage')},
+        {icon:'📋',label:'健康\nアンケート',onClick:onSurveyClick},
+      ]}/>
+    </div>
+  );
+}
+
+// ===== 7. トーク画面（連携後） =====
+function ScreenTalkMember({onCardClick,onSurveyClick,onMypageClick}){
+  return(
+    <div className="flex flex-col h-full bg-line-bg">
+      <LineHeader title="えがお（電話・ハガキ専用）" subtitle="自動で返信しています"/>
+      <div className="flex-1 overflow-y-auto p-4 pb-2 scrollbar-hide">
+        <DateLabel label="今日"/>
+        <MsgLeft delay="d1">
+          <p className="text-sm leading-relaxed">
+            山田様、いつもありがとうございます😊<br/><br/>
+            今月のおすすめ商品や健康情報をお届けしています。<br/>
+            下のメニューからご利用ください🌿
+          </p>
+        </MsgLeft>
+        <MsgLeft delay="d2">
+          <div className="bg-kk-greenLight rounded-xl p-3">
+            <p className="text-xs font-bold text-kk-green mb-2">📞 ご注文はいつものお電話で</p>
+            <TelButton className="text-sm py-2.5"/>
+          </div>
+        </MsgLeft>
+      </div>
+      <RichMenu label="✅ 会員連携済みメニュー" labelColor="text-kk-green" labelBg="bg-kk-greenLight" items={[
+        {icon:'📞',label:'電話で\n注文する',highlight:true,onClick:()=>window.open('tel:0120241241')},
+        {icon:'🎁',label:'今月の\nおすすめ',onClick:()=>globalGo('recommend')},
+        {icon:'💊',label:'商品を\n探す',onClick:onCardClick},
+        {icon:'🎫',label:'クーポンを\n受け取る'},
+        {icon:'📦',label:'マイページ',onClick:()=>globalGo('mypage')},
+        {icon:'📋',label:'アンケート',onClick:onSurveyClick},
+      ]}/>
+    </div>
+  );
+}
+
+// ===== 8. シナリオ配信 =====
+function ScreenScenario({onBankClick}){
+  return(
+    <div className="flex flex-col h-full bg-line-bg">
+      <LineHeader title="えがお（電話・ハガキ専用）" subtitle="自動で返信しています"/>
+      <div className="flex-1 overflow-y-auto p-3 pb-2 scrollbar-hide">
+        <DateLabel label="購入日（5月1日）"/>
+        <MsgLeft delay="d1">
+          <p className="text-sm leading-relaxed">ご注文ありがとうございます🎉<br/>500円OFFクーポン「KK-500」をお持ちの方は、次回のご注文時にお伝えください。</p>
+        </MsgLeft>
+        <DateLabel label="購入後3日（5月4日）自動配信"/>
+        <MsgLeft delay="d2">
+          <div className="text-sm leading-relaxed">
+            <p className="mb-3">商品は届いていますか？🌿<br/>お召し上がりのタイミングや量でご不明な点があれば、お気軽にお電話ください。</p>
+            <TelButton/>
+          </div>
+        </MsgLeft>
+        <DateLabel label="購入後10日（5月11日）自動配信"/>
+        <MsgLeft delay="d3">
+          <div className="text-sm leading-relaxed">
+            <p className="mb-2">お続けいただいているお客様の声をご紹介します😊</p>
+            <div className="bg-kk-greenLight rounded-lg p-2 mb-3 border-l-4 border-kk-green text-xs text-gray-600 italic">
+              「飲み始めて2週間で体が楽になってきた気がします」（70代・女性）
+            </div>
+            <div className="border-2 border-dashed border-kk-red rounded-xl overflow-hidden mb-2">
+              <div className="bg-kk-redLight px-3 py-1.5 border-b border-red-100">
+                <span className="text-xs font-black text-kk-red">🎫 次回ご注文クーポン</span>
+              </div>
+              <div className="p-3">
+                <div className="text-xl font-black text-kk-red">500円OFF</div>
+                <div className="text-xs font-bold text-gray-500 tracking-widest">コード：KK-500</div>
+                <div className="text-[10px] text-gray-400 mt-1">📞 電話注文時にコードをお伝えください</div>
+              </div>
+            </div>
+            <TelButton/>
+          </div>
+        </MsgLeft>
+        <DateLabel label="購入後20日（5月21日）自動配信"/>
+        <MsgLeft delay="d4">
+          <div className="text-sm leading-relaxed">
+            <p className="mb-3">他にも気になるお悩みはございませんか？<br/>お悩みに合ったお試し商品をご案内します🎁</p>
+            <button className="w-full bg-kk-green text-white font-bold py-3 rounded-xl text-sm mb-2 active:opacity-80">
+              📋 健康アンケートに答える（約1分）
+            </button>
+            <TelButton/>
+          </div>
+        </MsgLeft>
+      </div>
+      <RichMenu label="✅ 会員連携済みメニュー" labelColor="text-kk-green" labelBg="bg-kk-greenLight" items={[
+        {icon:'📞',label:'電話で\n注文する',highlight:true,onClick:()=>window.open('tel:0120241241')},
+        {icon:'🎁',label:'おすすめ',onClick:()=>globalGo('recommend')},
+        {icon:'💊',label:'商品を探す',onClick:()=>globalGo('cards')},
+        {icon:'🎫',label:'クーポン'},
+        {icon:'📦',label:'マイページ',onClick:()=>globalGo('mypage')},
+        {icon:'📋',label:'アンケート',onClick:()=>globalGo('survey')},
+      ]}/>
+    </div>
+  );
+}
+
+// ===== 9. お悩み別商品カード =====
+function ScreenCards({onBack}){
+  const products=[
+    {icon:'🍶',name:'えがおの黒酢',desc:'毎日の健康維持に（16年連続日本一）',color:'#C85A00'},
+    {icon:'🐟',name:'えがおの肝油 鮫珠',desc:'目・疲れ・免疫が気になる方へ（17年連続日本一）',color:'#1565C0'},
+    {icon:'🌿',name:'えがおの青汁',desc:'食事バランスが気になる方へ',color:'#2D7A1A'},
+    {icon:'👁',name:'えがおのブルーベリー',desc:'目のかすみ・疲れ目が気になる方へ',color:'#5C35A0'},
+    {icon:'🧴',name:'えがおのヒアルロン酸',desc:'お肌のハリ・うるおいに',color:'#AD1457'},
+    {icon:'💊',name:'えがおのマルチビタミン',desc:'毎日の栄養補給に',color:'#E67A1E'},
+  ];
+  return(
+    <div className="flex flex-col h-full bg-line-bg">
+      <LineHeader title="お悩みから商品を探す"/>
+      <div className="flex-1 overflow-y-auto p-3 scrollbar-hide">
+        <DateLabel label="今日"/>
+        <MsgLeft>
+          <p className="text-sm leading-relaxed">
+            お悩みに合った商品をご案内します。<br/>
+            スワイプして商品をご覧ください👆<br/>
+            <span className="text-xs text-gray-400">📞マークをタップで直接お電話できます</span>
+          </p>
+        </MsgLeft>
+        <div className="overflow-x-auto scrollbar-hide mt-3 pb-2" style={{WebkitOverflowScrolling:'touch'}}>
+          <div className="flex gap-3" style={{width:'max-content'}}>
+            {products.map((p,i)=>(
+              <div key={i} className="bg-white rounded-2xl shadow-md overflow-hidden flex-shrink-0" style={{width:'200px'}}>
+                <div className="h-24 flex items-center justify-center text-5xl" style={{background:`${p.color}18`}}>{p.icon}</div>
+                <div className="p-3">
+                  <div className="text-[10px] font-bold mb-0.5" style={{color:p.color}}>{p.desc}</div>
+                  <div className="text-xs font-bold text-gray-800 leading-tight mb-3">{p.name}</div>
+                  <a href={`tel:${TEL}`} className="block w-full text-white text-xs font-bold py-2.5 rounded-xl text-center shadow-sm mb-2 active:opacity-80"
+                    style={{background:`linear-gradient(135deg,${p.color},${p.color}CC)`}}>
+                    📞 {TEL}<br/><span className="text-[10px] font-normal">タップで電話注文</span>
+                  </a>
+                  <button className="w-full bg-gray-100 text-gray-500 text-xs py-2 rounded-xl">🛒 ECサイトで注文</button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="text-center text-white/60 text-xs mt-2">← スワイプで商品を切り替え →</div>
+      </div>
+      <div className="bg-gray-100 p-3">
+        <button onClick={onBack} className="w-full bg-white text-gray-600 font-bold py-3 rounded-xl text-sm border border-gray-200">
+          ← トーク画面に戻る
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ===== 10. 健康アンケート =====
+function ScreenSurvey({onDone}){
+  const[answers,setAnswers]=useState({q1:null,q2:null,q3:null,q4:null});
+  const[page,setPage]=useState('survey');
+  const q1Options=['40歳未満','40代','50代','60代','70代','80代以上'];
+  const q2Options=['利用している','利用していない'];
+  const q3Options=['食事バランス','身体の不調','生活習慣','美容関連'];
+  const q4Options=['疲れやすい','関節の痛み','冷え性','女性特有の悩み','男性特有の悩み','目の健康','免疫力の低下'];
+  const canSubmit=answers.q1!==null&&answers.q2!==null&&answers.q3!==null;
+  const productMap={
+    '食事バランス':'えがおの青汁・えがおのマルチビタミン',
+    '身体の不調':'えがおの黒酢・えがおの肝油 鮫珠',
+    '生活習慣':'えがおの黒酢',
+    '美容関連':'えがおのヒアルロン酸・えがおのアスタキサンチン',
+  };
+  const couponCode = 'EGAO-500';
+  if(page==='done'){
+    return(
+      <div className="flex flex-col h-full bg-line-bg">
+        <LineHeader title="えがお（電話・ハガキ専用）" subtitle="自動で返信しています"/>
+        <div className="flex-1 overflow-y-auto p-4 scrollbar-hide">
+          <DateLabel label="今日"/>
+          <MsgLeft delay="d1">
+            <p className="text-sm leading-relaxed">アンケートのご回答ありがとうございます🙏<br/><br/>お悩みに合ったおすすめ商品と、電話注文でもお使いいただけるクーポンをプレゼントします！</p>
+          </MsgLeft>
+          <MsgLeft delay="d2">
+            <div className="border-2 border-dashed border-kk-green rounded-xl overflow-hidden relative">
+              <div className="absolute inset-0 coupon-shine pointer-events-none"/>
+              <div className="bg-kk-greenLight px-3 py-1.5 border-b border-orange-200">
+                <span className="text-xs font-black text-kk-green">🎫 電話注文でも使えるクーポン</span>
+              </div>
+              <div className="p-3">
+                <div className="text-2xl font-black text-kk-green mb-1">500円OFF</div>
+                <div className="bg-white border border-orange-200 rounded-lg p-2 mb-2">
+                  <div className="text-xs text-gray-400 mb-0.5">クーポンコード</div>
+                  <div className="text-base font-black text-kk-green tracking-widest">{couponCode}</div>
+                  <div className="text-[10px] text-gray-400 mt-1">📞 電話注文時にコードをお伝えください</div>
+                </div>
+                <div className="text-xs text-gray-500 mb-1">あなたのお悩みにおすすめ</div>
+                <div className="font-black text-kk-green text-sm mb-3">{answers.q3?productMap[answers.q3]:'えがおの商品'}</div>
+                <TelButton/>
+              </div>
+            </div>
+          </MsgLeft>
+        </div>
+        <RichMenu label="✅ 会員連携済みメニュー" labelColor="text-kk-green" labelBg="bg-kk-greenLight" items={[
+          {icon:'📞',label:'電話で\n注文する',highlight:true,onClick:()=>window.open('tel:0120241241')},
+          {icon:'🎁',label:'おすすめ',onClick:()=>globalGo('recommend')},
+          {icon:'💊',label:'商品を探す',onClick:()=>globalGo('cards')},
+          {icon:'🎫',label:'クーポン'},
+          {icon:'📦',label:'マイページ',onClick:()=>globalGo('mypage')},
+          {icon:'📋',label:'アンケート',onClick:()=>globalGo('survey')},
+        ]}/>
+      </div>
+    );
+  }
+  return(
+    <div className="flex flex-col h-full bg-white relative">
+      <header className="bg-kk-green pt-12 pb-4">
+        <h1 className="text-lg font-black text-white px-4 pb-0">健康アンケート</h1>
+        <p className="text-xs text-white/80 px-4 mt-1">回答で500円OFFクーポン（電話注文OK）をプレゼント🎁</p>
+      </header>
+      <div className="flex-1 overflow-y-auto p-4 pb-28 scrollbar-hide">
+        <div className="bg-kk-greenLight border border-kk-greenLight rounded-xl p-3 mb-5 text-sm text-gray-600">
+          全4問・約30秒で完了します。回答いただいた方に<span className="text-kk-green font-bold">500円OFFクーポン（電話注文OK）</span>をプレゼント。
+        </div>
+        {[
+          {q:'q1',title:'あなたの年齢を教えてください。',opts:q1Options,req:true},
+          {q:'q2',title:'現在、えがおの定期コースをご利用していますか？',opts:q2Options,req:true},
+          {q:'q3',title:'今気になるものはどれですか？',opts:q3Options,req:true},
+          {q:'q4',title:'特に気になることを教えてください。',opts:q4Options,req:false},
+        ].map((qobj,qi)=>(
+          <div key={qi} className="mb-5">
+            <div className="flex items-center gap-2 bg-kk-green text-white rounded-t-xl px-3 py-2 w-fit text-sm font-bold">
+              <span>Q.{qi+1}</span>
+              {qobj.req&&<span className="text-[10px] bg-kk-red px-1.5 py-0.5 rounded">必須</span>}
+            </div>
+            <div className="border border-gray-200 rounded-b-xl rounded-tr-xl p-4">
+              <p className="font-bold text-gray-800 mb-3 text-sm">{qobj.title}</p>
+              <div className={`${qi===0?'grid grid-cols-2 gap-2':'space-y-2'}`}>
+                {qobj.opts.map(opt=>(
+                  <label key={opt} className="flex items-center gap-3 cursor-pointer" onClick={()=>setAnswers(p=>({...p,[qobj.q]:opt}))}>
+                    <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${answers[qobj.q]===opt?'border-kk-green bg-kk-green':'border-gray-300'}`}>
+                      {answers[qobj.q]===opt&&<div className="w-2.5 h-2.5 bg-white rounded-full"/>}
+                    </div>
+                    <span className="text-sm text-gray-700">{opt}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="absolute bottom-0 left-0 w-full p-4 bg-white border-t border-gray-200 shadow-md">
+        <button onClick={()=>setPage('done')} disabled={!canSubmit}
+          className={`w-full py-4 rounded-xl font-bold text-base transition-all active:scale-95
+            ${canSubmit?'bg-kk-green text-white shadow-md':'bg-gray-200 text-gray-400'}`}>
+          回答してクーポンを受け取る 🎁
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ===== 11. 誕生日配信 =====
+function ScreenBirthday(){
+  return(
+    <div className="flex flex-col h-full bg-line-bg">
+      <LineHeader title="えがお（電話・ハガキ専用）" subtitle="自動で返信しています"/>
+      <div className="flex-1 overflow-y-auto p-4 scrollbar-hide">
+        <DateLabel label="お誕生日当日"/>
+        <MsgLeft delay="d1">
+          <div className="text-sm leading-relaxed">
+            <div className="text-center mb-3">
+              <span className="text-3xl">🎂</span>
+              <p className="font-black text-kk-green text-base mt-1">お誕生日おめでとうございます！</p>
+              <p className="text-xs text-kk-gold font-bold mt-0.5">えがおより</p>
+            </div>
+            <p className="text-gray-700 mb-3 text-xs leading-relaxed">
+              いつもえがおをご愛顧いただきありがとうございます。<br/>これからも貴方様の健康を全力でお支えします。
+            </p>
+            <div className="border-2 border-dashed border-kk-gold rounded-xl overflow-hidden mb-3">
+              <div className="bg-amber-50 px-3 py-1.5 border-b border-amber-100">
+                <span className="text-xs font-black text-kk-gold">🎁 お誕生日特別クーポン</span>
+              </div>
+              <div className="p-3">
+                <div className="text-2xl font-black text-kk-gold mb-1">1,000円OFF</div>
+                <div className="bg-white border border-amber-200 rounded-lg p-2">
+                  <div className="text-xs text-gray-400 mb-0.5">クーポンコード</div>
+                  <div className="text-base font-black text-kk-gold tracking-widest">KK-BDAY</div>
+                  <div className="text-[10px] text-gray-400 mt-1">有効期限：お誕生日より30日間</div>
+                  <div className="text-[10px] text-kk-red font-bold mt-1">📞 電話注文時にコードをお伝えください</div>
+                </div>
+              </div>
+            </div>
+            <TelButton/>
+          </div>
+        </MsgLeft>
+      </div>
+      <RichMenu label="✅ 会員連携済みメニュー" labelColor="text-kk-green" labelBg="bg-kk-greenLight" items={[
+        {icon:'📞',label:'電話で\n注文する',highlight:true,onClick:()=>window.open('tel:0120241241')},
+        {icon:'🎁',label:'今月の\nおすすめ',onClick:()=>globalGo('recommend')},
+        {icon:'💊',label:'商品を探す',onClick:()=>globalGo('cards')},
+        {icon:'🎫',label:'クーポン'},
+        {icon:'📦',label:'マイページ',onClick:()=>globalGo('mypage')},
+        {icon:'📋',label:'アンケート',onClick:()=>globalGo('survey')},
+      ]}/>
+    </div>
+  );
+}
+
+// ===== 12. マイページTOP（強化版） =====
+function ScreenMypage({onChangeDateClick,onHistoryClick,onRecommendClick,onSurveyClick}){
+  const products=[
+    {icon:'🐟',name:'えがおの肝油 鮫珠',reason:'よく一緒に購入されています',color:'#1565C0'},
+    {icon:'👁',name:'えがおのブルーベリー',reason:'アンケート回答より',color:'#5C35A0'},
+  ];
+  return(
+    <div className="flex flex-col h-full bg-gray-50">
+      <header className="bg-kk-green pt-12 pb-4 px-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-white/80 text-xs">いつもありがとうございます</p>
+            <p className="text-white font-black text-lg">山田 花子 様</p>
+          </div>
+          <KKAvatar size={44}/>
+        </div>
+      </header>
+      <div className="flex-1 overflow-y-auto p-4 pb-20 scrollbar-hide">
+        {/* 次回お届け */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 mb-4">
+          <p className="text-xs font-bold text-gray-500 mb-2">📦 次回のお届け</p>
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <p className="font-black text-xl text-kk-green">6月15日（日）</p>
+              <p className="text-xs text-gray-500 mt-0.5">えがおの黒酢　3袋</p>
+            </div>
+            <button onClick={onChangeDateClick} className="bg-kk-greenLight text-kk-green text-xs font-bold px-3 py-2 rounded-xl border border-kk-green active:bg-green-100">
+              日付変更
+            </button>
+          </div>
+          <div className="bg-kk-greenLight rounded-xl p-3 text-xs text-gray-600">
+            <p className="font-bold text-kk-green mb-1">お支払い方法</p>
+            <p>口座振替（三井住友銀行）</p>
+          </div>
+        </div>
+        {/* レコメンド */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 mb-4">
+          <div className="flex items-center justify-between mb-3">
+            <p className="text-xs font-bold text-kk-green">✨ 山田様へのおすすめ</p>
+            <button onClick={onSurveyClick} className="text-[10px] text-kk-green border border-kk-green rounded-full px-2 py-0.5">アンケートで更新</button>
+          </div>
+          <div className="flex gap-3 overflow-x-auto scrollbar-hide pb-1">
+            {products.map((p,i)=>(
+              <button key={i} onClick={onRecommendClick}
+                className="flex-shrink-0 w-36 bg-gray-50 rounded-xl p-3 border border-gray-200 text-left active:bg-gray-100">
+                <div className="text-2xl mb-1">{p.icon}</div>
+                <p className="text-xs font-bold text-gray-800 leading-tight mb-1">{p.name}</p>
+                <p className="text-[10px] text-gray-400">{p.reason}</p>
+              </button>
+            ))}
+          </div>
+          <button onClick={onRecommendClick} className="w-full mt-3 bg-kk-greenLight text-kk-green font-bold text-xs py-2 rounded-xl border border-kk-green">
+            おすすめ商品をもっと見る →
+          </button>
+        </div>
+        {/* ショートカット */}
+        <div className="grid grid-cols-2 gap-3 mb-4">
+          <button onClick={onChangeDateClick} className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 flex flex-col items-center gap-2 active:bg-gray-50">
+            <span className="text-2xl">📅</span>
+            <span className="text-xs font-bold text-gray-700">お届け日変更</span>
+          </button>
+          <button onClick={onHistoryClick} className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 flex flex-col items-center gap-2 active:bg-gray-50">
+            <span className="text-2xl">🗂️</span>
+            <span className="text-xs font-bold text-gray-700">購入履歴</span>
+          </button>
+        </div>
+        <TelButton label="商品の変更・お休みはお電話で" className="mb-4"/>
+      </div>
+    </div>
+  );
+}
+
+// ===== 13. おすすめ商品一覧 =====
+function ScreenRecommend({onBack,onProductClick}){
+  const dataRecs=[
+    {icon:'🐟',name:'えがおの肝油 鮫珠',price:'¥5,480',teiki:'¥4,380',tag:'購買データ',reason:'黒酢と一緒に飲まれる方が多い商品です',color:'#1565C0'},
+    {icon:'🌿',name:'えがおの青汁',price:'¥3,980',teiki:'¥3,180',tag:'購買データ',reason:'3回以上ご購入の方によくご注文いただいています',color:'#2D7A1A'},
+  ];
+  const surveyRecs=[
+    {icon:'👁',name:'えがおのブルーベリー',price:'¥3,480',teiki:'¥2,780',tag:'アンケート',reason:'「目の健康」が気になる方へ',color:'#5C35A0'},
+  ];
+  const Section=({title,items,tagColor})=>(
+    <div className="mb-5">
+      <p className="text-xs font-bold text-gray-500 mb-2">{title}</p>
+      {items.map((p,i)=>(
+        <button key={i} onClick={onProductClick}
+          className="w-full bg-white rounded-2xl shadow-sm border border-gray-200 p-4 mb-3 text-left active:bg-gray-50">
+          <div className="flex items-start gap-3 mb-3">
+            <div className="w-14 h-14 rounded-xl flex items-center justify-center text-3xl flex-shrink-0" style={{background:`${p.color}18`}}>{p.icon}</div>
+            <div className="flex-1">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full mr-1" style={{background:tagColor+'20',color:tagColor}}>{p.tag}</span>
+              <p className="font-bold text-gray-800 text-sm mt-1">{p.name}</p>
+              <p className="text-[10px] text-gray-500 mt-0.5">{p.reason}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 mb-3">
+            <div className="flex-1 bg-gray-50 rounded-lg p-2 text-center">
+              <p className="text-[10px] text-gray-400">通常価格</p>
+              <p className="text-sm font-bold text-gray-600">{p.price}</p>
+            </div>
+            <div className="text-gray-300 text-lg">→</div>
+            <div className="flex-1 bg-kk-greenLight rounded-lg p-2 text-center border border-kk-green">
+              <p className="text-[10px] text-kk-green font-bold">定期コース</p>
+              <p className="text-sm font-black text-kk-green">{p.teiki}</p>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <TelButton label="電話で注文" className="flex-1 text-xs py-2"/>
+            <button className="flex-1 bg-kk-green text-white text-xs font-bold py-2 rounded-xl">ミニアプリで注文</button>
+          </div>
+        </button>
+      ))}
+    </div>
+  );
+  return(
+    <div className="flex flex-col h-full bg-gray-50">
+      <header className="bg-white pt-12 pb-3 px-4 flex items-center gap-3 shadow-sm border-b border-gray-200">
+        <button onClick={onBack}><svg width="22" height="22" fill="none" stroke="#666" strokeWidth="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <h2 className="font-bold text-lg text-gray-800">山田様へのおすすめ</h2>
+      </header>
+      <div className="flex-1 overflow-y-auto p-4 scrollbar-hide">
+        <Section title="🛒 購買データより・よく一緒に購入されています" items={dataRecs} tagColor="#2D5016"/>
+        <Section title="📋 アンケートより・お悩みに合ったおすすめ" items={surveyRecs} tagColor="#8B1A1A"/>
+      </div>
+    </div>
+  );
+}
+
+// ===== 14. 商品詳細 =====
+function ScreenProductDetail({onBack,onTeikiClick,onCartClick}){
+  const[tab,setTab]=useState('once');
+  return(
+    <div className="flex flex-col h-full bg-gray-50">
+      <header className="bg-white pt-12 pb-3 px-4 flex items-center gap-3 shadow-sm border-b border-gray-200">
+        <button onClick={onBack}><svg width="22" height="22" fill="none" stroke="#666" strokeWidth="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <h2 className="font-bold text-base text-gray-800">ひざこしコラーゲンW</h2>
+      </header>
+      <div className="flex-1 overflow-y-auto pb-32 scrollbar-hide">
+        <div className="bg-white mb-3 p-6 flex flex-col items-center">
+          <div className="text-6xl mb-3">🍶</div>
+          <p className="font-black text-xl text-gray-800 mb-1">えがおの黒酢</p>
+          <div className="flex items-center gap-1 mb-2">
+            {[1,2,3,4].map(i=><span key={i} className="text-yellow-400 text-sm">★</span>)}
+            <span className="text-gray-300 text-sm">★</span>
+            <span className="text-xs text-gray-500 ml-1">口コミ 318件</span>
+          </div>
+          <p className="text-xs text-gray-500 text-center leading-relaxed">黒酢健康食品通販市場16年連続日本一。毎日の健康維持に。飲みやすいソフトカプセルタイプ。</p>
+        </div>
+        {/* 定期転換バナー */}
+        <button onClick={onTeikiClick} className="mx-4 mb-3 w-[calc(100%-32px)] bg-gradient-to-r from-kk-green to-kk-greenMid rounded-2xl p-4 text-left shadow-md active:opacity-80">
+          <p className="text-white text-[10px] font-bold mb-1">💡 定期コースにするとおトク！</p>
+          <div className="flex items-baseline gap-2">
+            <span className="text-white/70 text-sm line-through">通常 ¥6,980</span>
+            <span className="text-white font-black text-xl">定期 ¥5,580</span>
+            <span className="text-kk-gold text-xs font-bold">→ 年間 ¥16,800 節約</span>
+          </div>
+          <p className="text-white/80 text-[10px] mt-1">詳しく見る →</p>
+        </button>
+        {/* 購入タブ */}
+        <div className="mx-4 mb-3">
+          <div className="flex bg-gray-200 rounded-xl p-1 mb-3">
+            <button onClick={()=>setTab('once')} className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${tab==='once'?'bg-white text-gray-800 shadow-sm':'text-gray-500'}`}>1回だけ購入</button>
+            <button onClick={()=>setTab('teiki')} className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${tab==='teiki'?'bg-kk-green text-white shadow-sm':'text-gray-500'}`}>定期コース</button>
+          </div>
+          {tab==='once'?(
+            <div className="bg-white rounded-2xl p-4 border border-gray-200">
+              <p className="text-2xl font-black text-gray-800 mb-1">¥3,980<span className="text-sm font-normal text-gray-400">（税込）</span></p>
+              <p className="text-xs text-gray-500 mb-3">送料：550円</p>
+            </div>
+          ):(
+            <div className="bg-kk-greenLight rounded-2xl p-4 border border-kk-green">
+              <div className="flex items-center gap-2 mb-1">
+                <span className="bg-kk-red text-white text-[10px] font-bold px-2 py-0.5 rounded-full">おすすめ</span>
+                <span className="text-[10px] text-kk-green font-bold">いつでも解約OK</span>
+              </div>
+              <p className="text-2xl font-black text-kk-green mb-1">¥3,180<span className="text-sm font-normal text-gray-400">（税込）</span></p>
+              <p className="text-xs text-gray-500">送料無料　毎月お届け</p>
+            </div>
+          )}
+        </div>
+        <div className="mx-4">
+          <p className="text-xs font-bold text-gray-500 mb-2">お客様の声</p>
+          {[
+            {name:'70代・女性','text':'黒酢を飲み始めて3ヶ月、毎日の調子が変わってきた気がします'},
+            {name:'60代・男性','text':'定期コースにしてから飲み忘れがなくなりました。続けやすくて満足'},
+          ].map((r,i)=>(
+            <div key={i} className="bg-white rounded-xl p-3 mb-2 border border-gray-100">
+              <div className="flex items-center gap-1 mb-1">{[1,2,3,4,5].map(s=><span key={s} className="text-yellow-400 text-xs">★</span>)}<span className="text-[10px] text-gray-400 ml-1">{r.name}</span></div>
+              <p className="text-xs text-gray-600">{r.text}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="absolute bottom-0 left-0 w-full p-4 bg-white border-t border-gray-200 shadow-md space-y-2">
+        <button onClick={onCartClick} className="w-full bg-kk-green text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition-transform">
+          🛒 {tab==='teiki'?'定期コースで':'1回だけ'}注文する
+        </button>
+        <TelButton label="電話で注文する" className="text-sm py-2.5"/>
+      </div>
+    </div>
+  );
+}
+
+// ===== 15. 定期転換訴求 =====
+function ScreenTeikiUpsell({onBack,onCartClick}){
+  const savings=[
+    {label:'1ヶ月', once:'¥6,980', teiki:'¥5,580', save:'¥1,400'},
+    {label:'6ヶ月', once:'¥41,880', teiki:'¥33,480', save:'¥8,400'},
+    {label:'1年間', once:'¥83,760', teiki:'¥66,960', save:'¥16,800'},
+  ];
+  return(
+    <div className="flex flex-col h-full bg-gray-50">
+      <header className="bg-white pt-12 pb-3 px-4 flex items-center gap-3 shadow-sm border-b border-gray-200">
+        <button onClick={onBack}><svg width="22" height="22" fill="none" stroke="#666" strokeWidth="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <h2 className="font-bold text-base text-gray-800">定期コースのご案内</h2>
+      </header>
+      <div className="flex-1 overflow-y-auto p-4 pb-32 scrollbar-hide">
+        <div className="bg-gradient-to-br from-kk-green to-kk-greenMid rounded-2xl p-5 mb-4 text-center shadow-md">
+          <p className="text-white/80 text-xs mb-1">定期コースなら</p>
+          <p className="text-white font-black text-3xl mb-1">年間 ¥16,800 おトク</p>
+          <p className="text-white/80 text-xs">通常購入との比較（えがおの黒酢）</p>
+        </div>
+        {/* 価格比較表 */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-4">
+          <div className="grid grid-cols-4 bg-gray-50 text-[10px] font-bold text-gray-500 px-3 py-2">
+            <span></span><span className="text-center">通常購入</span><span className="text-center text-kk-green">定期コース</span><span className="text-center text-kk-red">節約額</span>
+          </div>
+          {savings.map((s,i)=>(
+            <div key={i} className={`grid grid-cols-4 px-3 py-3 text-xs border-t border-gray-100 ${i===2?'bg-kk-greenLight':''}`}>
+              <span className="font-bold text-gray-700">{s.label}</span>
+              <span className="text-center text-gray-500 line-through">{s.once}</span>
+              <span className="text-center font-black text-kk-green">{s.teiki}</span>
+              <span className="text-center font-black text-kk-red">{s.save}</span>
+            </div>
+          ))}
+        </div>
+        {/* メリット */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 mb-4">
+          <p className="text-xs font-bold text-gray-700 mb-3">定期コースのメリット</p>
+          {[
+            {icon:'💰',text:'毎回 20% OFF でお届け'},
+            {icon:'🚚',text:'送料が無料になります'},
+            {icon:'🔄',text:'いつでも・何回でも解約OK'},
+            {icon:'📅',text:'お届け日はLINEから変更可能'},
+            {icon:'📞',text:'お休みもお電話1本でOK'},
+          ].map((m,i)=>(
+            <div key={i} className="flex items-center gap-3 mb-2">
+              <span className="text-xl w-7 text-center">{m.icon}</span>
+              <span className="text-sm text-gray-700">{m.text}</span>
+            </div>
+          ))}
+        </div>
+        <div className="bg-amber-50 border-l-4 border-amber-400 rounded-r-xl p-3 text-xs text-amber-800">
+          ※ 解約はいつでも可能です。次回お届けの5日前までにお電話にてお申し付けください。
+        </div>
+      </div>
+      <div className="absolute bottom-0 left-0 w-full p-4 bg-white border-t border-gray-200 shadow-md space-y-2">
+        <button onClick={onCartClick} className="w-full bg-gradient-to-r from-kk-green to-kk-greenMid text-white font-bold py-3 rounded-xl text-sm shadow-md active:scale-95 transition-transform">
+          定期コースで注文する（¥3,180）
+        </button>
+        <TelButton label="電話で定期コースに申し込む" className="text-sm py-2.5"/>
+      </div>
+    </div>
+  );
+}
+
+// ===== 16. カート・注文確認 =====
+function ScreenCart({onBack,onOrderClick}){
+  const[isTeiki,setIsTeiki]=useState(true);
+  return(
+    <div className="flex flex-col h-full bg-gray-50">
+      <header className="bg-white pt-12 pb-3 px-4 flex items-center gap-3 shadow-sm border-b border-gray-200">
+        <button onClick={onBack}><svg width="22" height="22" fill="none" stroke="#666" strokeWidth="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <h2 className="font-bold text-lg text-gray-800">ご注文確認</h2>
+      </header>
+      <div className="flex-1 overflow-y-auto p-4 pb-32 scrollbar-hide">
+        {/* 商品 */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 mb-3">
+          <p className="text-xs font-bold text-gray-500 mb-3">ご注文商品</p>
+          <div className="flex items-center gap-3 mb-3">
+            <div className="w-14 h-14 bg-kk-redLight rounded-xl flex items-center justify-center text-3xl flex-shrink-0">🦵</div>
+            <div className="flex-1">
+              <p className="font-bold text-gray-800 text-sm">えがおの黒酢</p>
+              <p className="text-xs text-gray-500">1袋（30日分）</p>
+            </div>
+          </div>
+          {/* 購入タイプ切替 */}
+          <div className="flex bg-gray-100 rounded-xl p-1 mb-3">
+            <button onClick={()=>setIsTeiki(true)} className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${isTeiki?'bg-kk-green text-white shadow-sm':'text-gray-500'}`}>定期コース</button>
+            <button onClick={()=>setIsTeiki(false)} className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all ${!isTeiki?'bg-white text-gray-800 shadow-sm':'text-gray-500'}`}>1回だけ</button>
+          </div>
+          <div className="flex justify-between items-center">
+            <span className="text-sm text-gray-600">ご請求金額</span>
+            <span className="font-black text-xl text-kk-green">{isTeiki?'¥5,580':'¥7,530'}<span className="text-xs font-normal text-gray-400">（税・送料込）</span></span>
+          </div>
+          {isTeiki&&<p className="text-[10px] text-kk-green mt-1 text-right font-bold">通常より ¥1,400 おトク・送料無料</p>}
+        </div>
+        {/* お届け先 */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 mb-3">
+          <p className="text-xs font-bold text-gray-500 mb-2">お届け先</p>
+          <div className="flex items-center gap-2">
+            <span className="text-xs bg-kk-greenLight text-kk-green font-bold px-2 py-0.5 rounded">LINE連携情報より自動入力</span>
+          </div>
+          <p className="font-bold text-gray-800 text-sm mt-2">山田 花子</p>
+          <p className="text-xs text-gray-500">〒862-0001　熊本県熊本市東区○○町1-2-3</p>
+        </div>
+        {/* お支払い */}
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 mb-3">
+          <p className="text-xs font-bold text-gray-500 mb-2">お支払い方法</p>
+          <div className="flex items-center gap-2">
+            <span className="text-lg">🏦</span>
+            <div>
+              <p className="text-sm font-bold text-gray-800">口座振替（登録済み）</p>
+              <p className="text-xs text-gray-400">三井住友銀行　普通 ××××××</p>
+            </div>
+          </div>
+        </div>
+        {isTeiki&&(
+          <div className="bg-kk-greenLight border border-kk-green rounded-xl p-3 text-xs text-kk-green font-bold">
+            ✅ 定期コース：毎月15日にお届け。いつでも解約OK
+          </div>
+        )}
+      </div>
+      <div className="absolute bottom-0 left-0 w-full p-4 bg-white border-t border-gray-200 shadow-md">
+        <button onClick={onOrderClick}
+          className="w-full bg-gradient-to-r from-kk-green to-kk-greenMid text-white font-bold py-4 rounded-xl text-base shadow-md active:scale-95 transition-transform">
+          ✅ この内容で注文する
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ===== 17. 注文完了 =====
+function ScreenOrderDone({onMypageClick}){
+  return(
+    <div className="flex flex-col h-full bg-gray-50 items-center justify-center p-6 anim-bounce">
+      <div className="w-24 h-24 bg-kk-greenLight rounded-full flex items-center justify-center mb-4 shadow-md">
+        <svg width="48" height="48" fill="none" stroke="#2D5016" strokeWidth="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <p className="font-black text-2xl text-kk-green mb-2">ご注文ありがとうございます！</p>
+      <p className="text-sm text-gray-500 mb-6 text-center leading-relaxed">えがおの黒酢（定期コース）のご注文を承りました。</p>
+      <div className="w-full bg-white rounded-2xl p-4 shadow-sm border border-gray-200 mb-4">
+        <div className="flex justify-between text-xs mb-2"><span className="text-gray-500">お届け予定日</span><span className="font-bold text-gray-800">2026年6月15日（日）</span></div>
+        <div className="flex justify-between text-xs mb-2"><span className="text-gray-500">ご請求金額</span><span className="font-bold text-kk-green">¥5,580</span></div>
+        <div className="flex justify-between text-xs"><span className="text-gray-500">次回以降</span><span className="font-bold text-gray-800">毎月15日にお届け</span></div>
+      </div>
+      <div className="w-full bg-amber-50 border-l-4 border-amber-400 rounded-r-xl p-3 text-xs text-amber-800 mb-6">
+        変更・キャンセル・お休みはお電話にて承ります。
+      </div>
+      <TelButton label="変更・キャンセルはお電話で" className="w-full mb-3"/>
+      <button onClick={onMypageClick} className="w-full bg-gray-100 text-gray-600 font-bold py-3 rounded-xl text-sm border border-gray-200">
+        マイページへ戻る
+      </button>
+    </div>
+  );
+}
+
+// ===== 20. アンケート（レコメンド更新）=====
+function ScreenSurveyRecommend({onDone}){
+  const[ans,setAns]=useState(null);
+  const opts=['ふしぶし（ひざ・腰・関節）のこと','目のかすみ・疲れ目のこと','疲れやすい・スタミナのこと','お肌のハリ・うるおいのこと','毎日の健康維持全般'];
+  return(
+    <div className="flex flex-col h-full bg-white relative">
+      <header className="bg-kk-green pt-12 pb-4">
+        <h1 className="text-lg font-black text-white px-4">おすすめ商品を更新する</h1>
+        <p className="text-xs text-white/80 px-4 mt-1">回答するとおすすめ商品が最新化されます</p>
+      </header>
+      <div className="flex-1 overflow-y-auto p-4 pb-28 scrollbar-hide">
+        <div className="bg-kk-greenLight rounded-xl p-3 mb-5 text-sm text-gray-600">
+          今のお悩みに合った商品をご案内します。いつでも回答し直せます。
+        </div>
+        <div className="mb-5">
+          <div className="flex items-center gap-2 bg-kk-green text-white rounded-t-xl px-3 py-2 w-fit text-sm font-bold">
+            <span>1</span><span className="text-[10px] bg-kk-red px-1.5 py-0.5 rounded">必須</span>
+          </div>
+          <div className="border border-gray-200 rounded-b-xl rounded-tr-xl p-4">
+            <p className="font-bold text-gray-800 mb-3 text-sm">今、特に気になるお悩みは何ですか？</p>
+            <div className="space-y-2">
+              {opts.map(opt=>(
+                <label key={opt} className="flex items-center gap-3 cursor-pointer" onClick={()=>setAns(opt)}>
+                  <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 ${ans===opt?'border-kk-green bg-kk-green':'border-gray-300'}`}>
+                    {ans===opt&&<div className="w-2.5 h-2.5 bg-white rounded-full"/>}
+                  </div>
+                  <span className="text-sm text-gray-700">{opt}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="absolute bottom-0 left-0 w-full p-4 bg-white border-t border-gray-200 shadow-md">
+        <button onClick={onDone} disabled={!ans}
+          className={`w-full py-4 rounded-xl font-bold text-base transition-all active:scale-95 ${ans?'bg-kk-green text-white shadow-md':'bg-gray-200 text-gray-400'}`}>
+          回答しておすすめを更新する ✨
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ===== 13. お届け日変更 =====
+function ScreenChangeDate({onBack}){
+  const[selected,setSelected]=useState(15);
+  const[confirmed,setConfirmed]=useState(false);
+  const days=Array.from({length:28},(_,i)=>i+1);
+  if(confirmed){
+    return(
+      <div className="flex flex-col h-full bg-gray-50 items-center justify-center p-6 anim-bounce">
+        <div className="w-20 h-20 bg-kk-greenLight rounded-full flex items-center justify-center mb-4">
+          <svg width="40" height="40" fill="none" stroke="#2D5016" strokeWidth="3" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <p className="font-black text-xl text-kk-green mb-2">変更完了しました</p>
+        <p className="text-sm text-gray-500 mb-6">6月{selected}日に変更されました</p>
+        <button onClick={onBack} className="bg-kk-green text-white font-bold px-8 py-3 rounded-xl">マイページへ戻る</button>
+      </div>
+    );
+  }
+  return(
+    <div className="flex flex-col h-full bg-gray-50">
+      <header className="bg-white pt-12 pb-3 px-4 flex items-center gap-3 shadow-sm border-b border-gray-200">
+        <button onClick={onBack}><svg width="22" height="22" fill="none" stroke="#666" strokeWidth="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <h2 className="font-bold text-lg text-gray-800">お届け日の変更</h2>
+      </header>
+      <div className="flex-1 overflow-y-auto p-4 pb-28 scrollbar-hide">
+        <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 mb-4">
+          <p className="text-xs text-gray-500 mb-1">現在のお届け予定日</p>
+          <p className="font-black text-kk-green text-xl">6月15日（日）</p>
+        </div>
+        <p className="text-sm font-bold text-gray-700 mb-3">変更後のお届け日を選んでください</p>
+        <div className="grid grid-cols-7 gap-2 mb-4">
+          {days.map(d=>(
+            <button key={d} onClick={()=>setSelected(d)}
+              className={`aspect-square rounded-xl text-sm font-bold transition-all ${selected===d?'bg-kk-green text-white shadow-md':'bg-white text-gray-700 border border-gray-200 active:bg-gray-50'}`}>
+              {d}
+            </button>
+          ))}
+        </div>
+        <div className="bg-amber-50 border-l-4 border-amber-400 rounded-r-xl p-3 text-xs text-amber-800">
+          ※ 出荷5日前からの変更はできません。ご不明な点はお電話ください。
+        </div>
+      </div>
+      <div className="absolute bottom-0 left-0 w-full p-4 bg-white border-t border-gray-200 shadow-md">
+        <button onClick={()=>setConfirmed(true)}
+          className="w-full bg-kk-green text-white font-bold py-4 rounded-xl text-base shadow-md active:scale-95 transition-transform">
+          6月{selected}日に変更する
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ===== 14. 購入履歴 =====
+function ScreenHistory({onBack}){
+  const orders=[
+    {date:'2026年5月15日',name:'えがおの黒酢',qty:'3袋',price:'¥8,910',icon:'🧄'},
+    {date:'2026年4月15日',name:'えがおの黒酢',qty:'3袋',price:'¥8,910',icon:'🧄'},
+    {date:'2026年3月15日',name:'えがおの黒酢',qty:'3袋',price:'¥8,910',icon:'🧄'},
+    {date:'2026年2月15日',name:'えがおの肝油 鮫珠',qty:'2袋',price:'¥5,480',icon:'🐟'},
+  ];
+  return(
+    <div className="flex flex-col h-full bg-gray-50">
+      <header className="bg-white pt-12 pb-3 px-4 flex items-center gap-3 shadow-sm border-b border-gray-200">
+        <button onClick={onBack}><svg width="22" height="22" fill="none" stroke="#666" strokeWidth="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg></button>
+        <h2 className="font-bold text-lg text-gray-800">購入履歴</h2>
+      </header>
+      <div className="flex-1 overflow-y-auto p-4 scrollbar-hide">
+        {orders.map((o,i)=>(
+          <div key={i} className="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 mb-3">
+            <p className="text-xs text-gray-400 mb-2">{o.date}</p>
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-12 h-12 bg-kk-redLight rounded-xl flex items-center justify-center text-2xl flex-shrink-0">{o.icon}</div>
+              <div className="flex-1">
+                <p className="font-bold text-gray-800 text-sm">{o.name}</p>
+                <p className="text-xs text-gray-500">{o.qty}　{o.price}</p>
+              </div>
+            </div>
+            <TelButton label="同じ商品を電話で注文する" className="text-sm py-2.5"/>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ===== 15. WEB口振 申込案内（LINEトーク） =====
+function ScreenBankMsg({onNext}){
+  return(
+    <div className="flex flex-col h-full bg-line-bg">
+      <LineHeader title="えがお（電話・ハガキ専用）" subtitle="自動で返信しています"/>
+      <div className="flex-1 overflow-y-auto p-4 scrollbar-hide">
+        <DateLabel label="今日"/>
+        <MsgLeft delay="d1">
+          <div className="text-sm leading-relaxed">
+            <h3 className="font-bold text-kk-green mb-2">口座振替のお申込みのご案内</h3>
+            <p className="text-xs text-gray-600 leading-relaxed mb-3">
+              毎月のお支払いを口座から自動で引き落とすことができます。振込用紙の手配が不要になり、払い忘れの心配もなくなります。
+            </p>
+            <div className="bg-kk-greenLight rounded-xl p-3 mb-3 text-xs">
+              <p className="font-bold text-kk-green mb-1">✅ 口座振替のメリット</p>
+              <p className="text-gray-600">・振込用紙の紛失・記入ミスがなくなる</p>
+              <p className="text-gray-600">・LINEから申込みが完結</p>
+              <p className="text-gray-600">・当日〜翌営業日で登録完了</p>
+            </div>
+            <button onClick={onNext}
+              className="w-full bg-kk-green text-white font-bold text-sm py-3 rounded-xl active:opacity-80 flex items-center justify-center gap-1">
+              口座振替を申し込む
+              <svg width="14" height="14" fill="none" stroke="white" strokeWidth="2.5" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </MsgLeft>
+      </div>
+      <RichMenu label="✅ 会員連携済みメニュー" labelColor="text-kk-green" labelBg="bg-kk-greenLight" items={[
+        {icon:'📞',label:'電話で\n注文する',highlight:true,onClick:()=>window.open('tel:0120241241')},
+        {icon:'🎁',label:'おすすめ',onClick:()=>globalGo('recommend')},
+        {icon:'💊',label:'商品を探す',onClick:()=>globalGo('cards')},
+        {icon:'🎫',label:'クーポン'},
+        {icon:'📦',label:'マイページ',onClick:()=>globalGo('mypage')},
+        {icon:'📋',label:'アンケート',onClick:()=>globalGo('survey')},
+      ]}/>
+    </div>
+  );
+}
+
+// ===== 16. WEB口振 銀行選択 =====
+function ScreenBankSelect({onNext,onCancel}){
+  const banks=['三井住友銀行','みずほ銀行','三菱UFJ銀行','りそな銀行','ゆうちょ銀行','地方銀行・信用金庫'];
+  return(
+    <div className="flex flex-col h-full bg-white anim-fade">
+      <header className="px-4 pt-12 pb-3 flex items-center justify-between border-b border-gray-200">
+        <button onClick={onCancel} className="text-gray-600">
+          <svg width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        </button>
+        <div className="flex flex-col items-center">
+          <span className="font-bold text-gray-800 text-[11px]">ご利用金融機関の選択</span>
+          <span className="text-[8px] text-gray-400">www.paymentstation.jp</span>
+        </div>
+        <button onClick={onCancel}><svg width="20" height="20" fill="none" stroke="#999" strokeWidth="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </header>
+      <div className="h-2 w-full bg-[#b3e200]"/>
+      <div className="flex-1 overflow-y-auto p-5 scrollbar-hide">
+        <h2 className="font-bold text-xl text-gray-800 mb-3 text-center">ご利用金融機関の選択</h2>
+        <p className="text-[10px] text-red-500 mb-5 leading-relaxed">
+          ※ お支払い手続きが正しく行えませんので、ブラウザーの「戻る」ボタンは押さないでください。
+        </p>
+        <div className="border border-[#b3e200] rounded divide-y divide-[#b3e200] mb-5">
+          {banks.map((bank,i)=>(
+            <label key={i} className="flex items-center gap-3 p-3 cursor-pointer hover:bg-gray-50">
+              <input type="radio" name="bank" className="w-4 h-4" style={{accentColor:'#374151'}} onChange={onNext}/>
+              <span className="text-sm text-gray-700">{bank}</span>
+            </label>
+          ))}
+        </div>
+        <p className="text-[10px] text-gray-400 text-center">※ 金融機関を選択すると自動で次の画面へ進みます</p>
+      </div>
+    </div>
+  );
+}
+
+// ===== 17. WEB口振 完了 =====
+function ScreenBankDone(){
+  return(
+    <div className="flex flex-col h-full bg-line-bg">
+      <LineHeader title="えがお（電話・ハガキ専用）" subtitle="自動で返信しています"/>
+      <div className="flex-1 overflow-y-auto p-4 scrollbar-hide">
+        <DateLabel label="今日"/>
+        <MsgLeft delay="d1">
+          <div className="bg-gray-900 text-white rounded-xl p-4">
+            <h3 className="font-bold text-sm mb-2">✅ 口座振替の登録が完了しました</h3>
+            <p className="text-xs leading-relaxed mb-3 text-gray-200">
+              今後のお支払いはご登録の口座から自動で引き落としされます。ありがとうございます。
+            </p>
+            <div className="bg-gray-800 rounded-lg p-3 text-xs">
+              <div className="flex justify-between mb-1.5">
+                <span className="text-gray-400">金融機関</span>
+                <span className="font-bold">三井住友銀行</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-400">引き落とし開始</span>
+                <span className="font-bold text-line-green">翌月より</span>
+              </div>
+            </div>
+          </div>
+        </MsgLeft>
+        <MsgLeft delay="d2">
+          <div className="text-sm">
+            <p className="mb-3">口座振替の手続きが完了しました🎉<br/>毎月の支払いが自動になりますので、払い忘れの心配もなくなります。</p>
+            <TelButton/>
+          </div>
+        </MsgLeft>
+      </div>
+      <RichMenu label="✅ 会員連携済みメニュー" labelColor="text-kk-green" labelBg="bg-kk-greenLight" items={[
+        {icon:'📞',label:'電話で\n注文する',highlight:true,onClick:()=>window.open('tel:0120241241')},
+        {icon:'🎁',label:'おすすめ',onClick:()=>globalGo('recommend')},
+        {icon:'💊',label:'商品を探す',onClick:()=>globalGo('cards')},
+        {icon:'🎫',label:'クーポン'},
+        {icon:'📦',label:'マイページ',onClick:()=>globalGo('mypage')},
+        {icon:'📋',label:'アンケート',onClick:()=>globalGo('survey')},
+      ]}/>
+    </div>
+  );
+}
+
+// ===== 18. お支払い通知（Paysle） =====
+function ScreenPaymentNotice({onNext}){
+  return(
+    <div className="flex flex-col h-full bg-line-bg">
+      <LineHeader title="えがお" subtitle="自動で返信しています"/>
+      <div className="flex-1 overflow-y-auto p-4 scrollbar-hide">
+        <DateLabel label="今日"/>
+        <MsgLeft delay="d1">
+          <div className="border-l-4 border-kk-red pl-3">
+            <h3 className="font-bold text-kk-red text-sm mb-1">お支払いのご案内</h3>
+            <p className="text-xs text-gray-600 leading-relaxed mb-2">
+              下記のご注文分のお支払いがお済みでない場合はご確認ください。
+            </p>
+            <div className="bg-gray-50 rounded-lg p-2 mb-3 text-xs">
+              <div className="flex justify-between mb-1">
+                <span className="text-gray-500">ご請求金額</span>
+                <span className="font-black text-kk-red text-base">¥8,910</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-gray-500">お支払い期限</span>
+                <span className="font-bold">2026年6月30日</span>
+              </div>
+            </div>
+            <p className="text-xs text-gray-500 mb-2">入力コード：<span className="font-bold tracking-widest">01234567</span></p>
+            <button onClick={onNext}
+              className="w-full bg-kk-red text-white font-bold text-sm py-3 rounded-xl active:opacity-80">
+              お支払い手続きへ進む
+            </button>
+          </div>
+        </MsgLeft>
+        <MsgLeft delay="d2">
+          <p className="text-xs text-gray-600 leading-relaxed">
+            ご不明な点がございましたら、お気軽にお電話ください。
+          </p>
+          <TelButton className="mt-2"/>
+        </MsgLeft>
+      </div>
+    </div>
+  );
+}
+
+// ===== 19. Paysle コード入力画面 =====
+function ScreenPaymentAuth({onNext}){
+  const[code,setCode]=useState('');
+  const[error,setError]=useState(false);
+  const valid=code.length===8;
+  const handleSubmit=()=>{
+    if(code==='01234567'){setError(false);onNext();}
+    else{setError(true);}
+  };
+  return(
+    <div className="flex flex-col h-full bg-white anim-fade">
+      <header className="bg-white px-4 pt-12 pb-3 flex items-center justify-between shadow-sm sticky top-0 z-20 border-b border-gray-200">
+        <div className="flex flex-col items-center mx-auto">
+          <span className="font-bold text-gray-800 text-sm">コード入力</span>
+          <span className="text-[9px] text-gray-400">powered by PAYSLE</span>
+        </div>
+      </header>
+      <div className="flex-1 flex flex-col items-center justify-center p-6">
+        <div className="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center mb-4">
+          <svg width="32" height="32" fill="none" stroke="#1D4ED8" strokeWidth="2" viewBox="0 0 24 24">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <h2 className="font-black text-xl text-gray-800 mb-2 text-center">入力コードを入力してください</h2>
+        <p className="text-sm text-gray-500 mb-6 text-center leading-relaxed">
+          LINEのメッセージに記載されている<br/>8桁の入力コードを入力してください。
+        </p>
+        <div className="w-full max-w-[300px] mb-2">
+          <input
+            type="number"
+            value={code}
+            onChange={e=>{setError(false);if(e.target.value.length<=8)setCode(e.target.value);}}
+            placeholder="01234567"
+            className={`w-full text-center text-3xl font-black tracking-widest p-4 rounded-2xl border-2 outline-none transition-colors ${error?'border-red-400 bg-red-50':'border-gray-300 bg-gray-50 focus:border-blue-500'}`}
+          />
+          {error&&<p className="text-xs text-red-500 text-center mt-2">入力コードが正しくありません。ご確認ください。</p>}
+          <p className="text-[10px] text-gray-400 text-center mt-2">（デモ用コード：01234567）</p>
+        </div>
+        <div className="w-full max-w-[300px] mt-4">
+          <button onClick={handleSubmit} disabled={!valid}
+            className={`w-full py-4 rounded-xl font-bold text-base transition-all active:scale-95
+              ${valid?'bg-blue-600 text-white shadow-md':'bg-gray-200 text-gray-400'}`}>
+            お支払いへ進む
+          </button>
+        </div>
+        <p className="text-[10px] text-gray-400 text-center mt-4 leading-relaxed">
+          ※ コードはLINEのお支払い通知メッセージに<br/>記載されています。
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ===== 20. コンビニ決済バーコード（Paysle） =====
+function ScreenPaymentBarcode(){
+  return(
+    <div className="flex flex-col h-full bg-white anim-fade">
+      <header className="bg-white px-4 pt-12 pb-3 flex items-center justify-between shadow-sm sticky top-0 z-20">
+        <div className="flex flex-col items-center mx-auto">
+          <span className="font-bold text-gray-800 text-sm">お支払い（収納代行）</span>
+          <span className="text-[9px] text-gray-400">powered by PAYSLE</span>
+        </div>
+      </header>
+      <div className="flex-1 overflow-y-auto p-5 scrollbar-hide">
+        <div className="text-center mb-4">
+          <p className="text-sm text-gray-600 mb-1">山田 花子 様</p>
+          <p className="text-xs text-gray-400">画面のバーコードをコンビニのレジでご提示ください。</p>
+        </div>
+        {/* バーコード */}
+        <div className="bg-white border-2 border-gray-200 rounded-2xl p-4 mb-4 shadow-sm">
+          <div className="flex justify-center mb-3">
+            <svg width="280" height="80" viewBox="0 0 280 80">
+              {Array.from({length:60},(_,i)=>(
+                <rect key={i} x={i*4.5+5} y="5" width={i%3===0?3:i%2===0?2:1} height="70" fill="#1a1a1a"/>
+              ))}
+            </svg>
+          </div>
+          <p className="text-center font-black text-xl text-gray-800 tracking-widest">01234567</p>
+        </div>
+        <div className="bg-gray-50 rounded-xl p-4 mb-4 text-sm">
+          <div className="flex justify-between mb-2">
+            <span className="text-gray-500">ご請求金額</span>
+            <span className="font-black text-kk-red text-xl">¥8,910</span>
+          </div>
+          <div className="flex justify-between mb-2">
+            <span className="text-gray-500">コンビニ支払期限</span>
+            <span className="font-bold text-gray-800">2026年6月30日</span>
+          </div>
+        </div>
+        {/* 取扱コンビニ */}
+        <div className="mb-4">
+          <p className="text-xs font-bold text-gray-600 mb-2">取扱コンビニ</p>
+          <div className="grid grid-cols-3 gap-2">
+            {['セブン‐イレブン','ローソン','ファミリーマート','ミニストップ','デイリーヤマザキ','セイコーマート'].map((c,i)=>(
+              <div key={i} className="bg-white border border-gray-200 rounded-lg py-2 px-1 text-center text-[10px] font-bold text-gray-600">{c}</div>
+            ))}
+          </div>
+        </div>
+        <p className="text-[10px] text-gray-400 text-center">※ 現金でお支払いの場合、画面反映まで時間がかかる場合があります</p>
+      </div>
+    </div>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
